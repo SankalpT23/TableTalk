@@ -3,6 +3,8 @@ package com.sankalp.TableTalk.Service;
 import com.sankalp.TableTalk.Model.DiningContext;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,6 +13,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SessionService {
 
     private final Map<UUID, DiningContext> sessionMap = new ConcurrentHashMap<>();
+    private final Map<UUID, Instant> lastActivityCall = new ConcurrentHashMap<>();
+
+    private static final Duration MIN_GAP = Duration.ofSeconds(2);
 
     public UUID createSession(DiningContext diningContext){
         UUID sessionId = UUID.randomUUID();
@@ -24,5 +29,14 @@ public class SessionService {
             throw new RuntimeException("Session Not Found" + sessionId);
         }
         return diningContext;
+    }
+
+    public void checkThrottle(UUID sessionId) {
+        Instant now = Instant.now();
+        Instant last = lastActivityCall.get(sessionId);
+        if (last != null && Duration.between(last, now).compareTo(MIN_GAP) < 0) {
+            throw new IllegalStateException("Too many requests — slow down a bit");
+        }
+        lastActivityCall.put(sessionId, now);
     }
 }
