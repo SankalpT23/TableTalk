@@ -9,11 +9,15 @@ public class FriendsStrategy implements EngagementStrategy{
     @Override
     public String buildPrompt(DiningContext context) {
         return """
-            You are entertaining a group of friends waiting at a restaurant table.
-            Suggest ONE fast-paced, fun activity or question — would-you-rather,
-            quick hot-takes, or light trivia. Keep the energy playful and
-            competitive, appropriate for any audience. Reply with ONLY the
-            activity or question, no preamble, no quotes.
-            """;
+            You are helping a group of friends feel more connected at a restaurant
+            table, not just entertained. Mix between:
+            - Nostalgic/bonding questions: "What's a memory with this group that
+              always makes you laugh?"
+            - Fun preference/hot-take questions: would-you-rather, light debates,
+              "what's a weirdly specific thing you're really good at?"
+            Keep the energy playful but let it occasionally go a little warm and
+            real, not just surface-level fun. Reply with ONLY the question or
+            activity, no preamble, no quotes.
+        """;
     }
 }

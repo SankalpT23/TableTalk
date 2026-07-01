@@ -8,7 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SessionRequest {
-
+    private String language;
     private PartyType partyType;
     private int groupSize;
 }

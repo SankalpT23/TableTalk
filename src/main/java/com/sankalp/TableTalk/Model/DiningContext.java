@@ -7,6 +7,7 @@ import lombok.*;
 @Builder
 @Data
 public class DiningContext {
+    private String language;
     private PartyType partyType;
     private int groupSize;
 }

@@ -1,6 +1,7 @@
 package com.sankalp.TableTalk.Controller;
 
 import com.sankalp.TableTalk.DTO.ActivityDTO;
+import com.sankalp.TableTalk.DTO.FeedBackDTO;
 import com.sankalp.TableTalk.DTO.SessionRequest;
 import com.sankalp.TableTalk.DTO.SessionResponse;
 import com.sankalp.TableTalk.Model.ActivityType;
@@ -45,4 +46,12 @@ public class SessionController {
         return new ResponseEntity<>(activity, HttpStatus.OK);
     }
 
+    @PostMapping("/{id}/activity/{activityId}/feedback")
+    public ResponseEntity<Void> submitFeedback(
+            @PathVariable("id") UUID id,
+            @PathVariable("activityId") String activityId,
+            @RequestBody FeedBackDTO feedbackDTO) {
+        sessionService.recordFeedback(id, activityId, feedbackDTO.isLiked());
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 }
