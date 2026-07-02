@@ -18,6 +18,13 @@ public class FamilyWithKidsStrategy implements EngagementStrategy{
             Vary which style you pick. Keep language simple enough for a child to
             understand and answer. Make it feel warm and inviting, not like a quiz.
             Reply with ONLY the question or activity, no preamble, no quotes.
-        """;
+        """ + languageInstruction(context);
+    }
+    private String languageInstruction(DiningContext ctx) {
+        return switch (ctx.getLanguage() != null ? ctx.getLanguage() : "ENGLISH") {
+            case "HINGLISH" -> "\nRespond in casual Hinglish — mix of Hindi and English in Roman script, the way Indian friends actually text each other.";
+            case "HINDI"    -> "\nRespond in Hindi (Devanagari script).";
+            default         -> "\nRespond in English.";
+        };
     }
 }

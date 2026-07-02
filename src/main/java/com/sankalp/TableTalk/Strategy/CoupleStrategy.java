@@ -19,6 +19,13 @@ public class CoupleStrategy implements EngagementStrategy {
             ask, not a generic icebreaker. Avoid anything that could feel like an
             interrogation, too heavy, or shady. Reply with ONLY the question,
             no preamble, no quotes.
-        """;
+        """ + languageInstruction(context);
+    }
+    private String languageInstruction(DiningContext ctx) {
+        return switch (ctx.getLanguage() != null ? ctx.getLanguage() : "ENGLISH") {
+            case "HINGLISH" -> "\nRespond in casual Hinglish — mix of Hindi and English in Roman script, the way Indian friends actually text each other.";
+            case "HINDI"    -> "\nRespond in Hindi (Devanagari script).";
+            default         -> "\nRespond in English.";
+        };
     }
 }

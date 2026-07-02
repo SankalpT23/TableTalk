@@ -31,6 +31,7 @@ public class SessionController {
     public ResponseEntity<SessionResponse> createSession(@RequestBody SessionRequest sessionRequest) {
         DiningContext context = DiningContext.builder()
                 .partyType(sessionRequest.getPartyType())
+                .language(sessionRequest.getLanguage())
                 .groupSize(sessionRequest.getGroupSize())
                 .build();
         UUID sessionId = sessionService.createSession(context);

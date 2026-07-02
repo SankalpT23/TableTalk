@@ -18,6 +18,13 @@ public class FriendsStrategy implements EngagementStrategy{
             Keep the energy playful but let it occasionally go a little warm and
             real, not just surface-level fun. Reply with ONLY the question or
             activity, no preamble, no quotes.
-        """;
+        """ + languageInstruction(context);
+    }
+    private String languageInstruction(DiningContext ctx) {
+        return switch (ctx.getLanguage() != null ? ctx.getLanguage() : "ENGLISH") {
+            case "HINGLISH" -> "\nRespond in casual Hinglish — mix of Hindi and English in Roman script, the way Indian friends actually text each other.";
+            case "HINDI"    -> "\nRespond in Hindi (Devanagari script).";
+            default         -> "\nRespond in English.";
+        };
     }
 }

@@ -7,8 +7,10 @@ import com.sankalp.TableTalk.Strategy.CoupleStrategy;
 import com.sankalp.TableTalk.Strategy.EngagementStrategy;
 import com.sankalp.TableTalk.Strategy.FamilyWithKidsStrategy;
 import com.sankalp.TableTalk.Strategy.FriendsStrategy;
+import lombok.Builder;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -16,8 +18,12 @@ import java.util.UUID;
 @Service
 public class ActivityGenService {
 
-    @Autowired
-    private ChatClient chatClient;
+    private final ChatClient chatClient;
+
+    public ActivityGenService(ChatClient.Builder chatClientBuilder) {
+        this.chatClient = chatClientBuilder.build();
+    }
+
     @Autowired
     private FamilyWithKidsStrategy familyWithKidsStrategy;
     @Autowired
