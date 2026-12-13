@@ -1,673 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-    <title>TableTalk — Let good conversations find you</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-          --bg:           #110A0C;
-          --card:         #FDFAF5;
-          --card-inner:   #FBF2E3;
-          --gold:         #C8933A;
-          --gold-bright:  #DFA94E;
-          --gold-hover:   #B8822A;
-          --gold-light:   #FBF0DA;
-          --gold-tint:    #FEF8EE;
-          --ink:          #1C120E;
-          --ink-mid:      #5C4A3A;
-          --ink-muted:    #A89080;
-          --border:       #EAE0D0;
-          --border-soft:  #F2EAE0;
-          --success:      #3A7850;
-          --success-bg:   #EDF5F1;
-          --danger:       #A03030;
-          --danger-bg:    #FAF0F0;
-          --strip-h:      3px;
-          --r-card:       22px;
-          --r-ctrl:       14px;
-          --r-pill:       100px;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { min-height: 100%; }
-
-        body {
-          min-height: 100vh;
-          background: var(--bg);
-          background-image:
-            radial-gradient(ellipse 100% 55% at 50% -5%, #3C1A08 0%, transparent 65%),
-            radial-gradient(ellipse 60% 30% at 50% 100%, #1E0C14 0%, transparent 70%);
-          font-family: 'Inter', sans-serif;
-          -webkit-font-smoothing: antialiased;
-          color: var(--ink);
-          display: flex;
-          justify-content: center;
-          padding: 0 16px 64px;
-        }
-
-        .app { width: 100%; max-width: 400px; }
-
-        /* ── SCREENS ─────────────────────────────────── */
-        .screen { display: none; }
-        .screen.active {
-          display: block;
-          animation: rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-        @keyframes rise {
-          from { opacity: 0; transform: translateY(22px); }
-          to   { opacity: 1; transform: translateY(0);    }
-        }
-
-        /* ── WORDMARK ────────────────────────────────── */
-        .wordmark { text-align: center; padding: 48px 0 30px; }
-
-        .wordmark-title {
-          display: inline-block;
-          font-family: 'Playfair Display', serif;
-          font-weight: 600;
-          font-size: 2.6rem;
-          color: var(--gold-bright);
-          letter-spacing: -0.4px;
-          line-height: 1;
-        }
-        .wordmark-title em {
-          font-style: normal;
-          color: var(--gold);
-          opacity: 0.6;
-          font-size: 1.1rem;
-          vertical-align: middle;
-          margin: 0 1px;
-          position: relative;
-          top: -3px;
-        }
-        .wordmark-tagline {
-          display: block;
-          margin-top: 12px;
-          font-size: 0.72rem;
-          color: rgba(210, 170, 110, 0.38);
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-        }
-
-        /* ── CARD ────────────────────────────────────── */
-        .card {
-          background: var(--card);
-          border-radius: var(--r-card);
-          overflow: hidden;
-          box-shadow:
-            0 0 0 0.5px rgba(200, 147, 58, 0.15),
-            0 4px 32px rgba(180, 80, 10, 0.14),
-            0 1px 3px rgba(0, 0, 0, 0.25);
-        }
-
-        .card-strip {
-          height: var(--strip-h);
-          background: linear-gradient(90deg,
-            rgba(200, 147, 58, 0.3) 0%,
-            #D4A843 30%,
-            #E8C060 50%,
-            #D4A843 70%,
-            rgba(200, 147, 58, 0.3) 100%);
-        }
-
-        .card-body { padding: 26px 22px 24px; }
-
-        /* ── SETUP LABEL ─────────────────────────────── */
-        .setup-intro {
-          margin-bottom: 24px;
-          padding-bottom: 18px;
-          border-bottom: 1px solid var(--border-soft);
-        }
-        .setup-intro p {
-          font-size: 0.82rem;
-          color: var(--ink-muted);
-          line-height: 1.6;
-          text-align: center;
-        }
-        .setup-intro strong {
-          color: var(--ink-mid);
-          font-weight: 600;
-        }
-
-        /* ── SECTION ─────────────────────────────────── */
-        .section { margin-bottom: 22px; }
-        .section:last-child { margin-bottom: 0; }
-        .section-label {
-          display: block;
-          font-size: 0.64rem;
-          font-weight: 600;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          color: var(--ink-muted);
-          margin-bottom: 11px;
-        }
-
-        /* ── PARTY CHIPS ─────────────────────────────── */
-        .party-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 9px;
-        }
-        .party-chip {
-          border: 1.5px solid var(--border);
-          border-radius: var(--r-ctrl);
-          padding: 18px 6px 14px;
-          text-align: center;
-          cursor: pointer;
-          background: var(--gold-tint);
-          transition: border-color 0.18s, background 0.18s, transform 0.1s, box-shadow 0.18s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .party-chip:active { transform: scale(0.96); }
-        .party-chip .chip-icon {
-          font-size: 1.8rem;
-          display: block;
-          margin-bottom: 8px;
-          line-height: 1;
-          transition: transform 0.18s;
-        }
-        .party-chip .chip-label {
-          font-size: 0.72rem;
-          font-weight: 600;
-          color: var(--ink-muted);
-          transition: color 0.18s;
-          letter-spacing: 0.02em;
-        }
-        .party-chip.selected {
-          border-color: var(--gold);
-          background: var(--gold-light);
-          box-shadow: 0 0 0 3px rgba(200, 147, 58, 0.12);
-        }
-        .party-chip.selected .chip-icon { transform: scale(1.1); }
-        .party-chip.selected .chip-label { color: var(--gold-hover); font-weight: 600; }
-
-        /* ── PILLS ───────────────────────────────────── */
-        .pill-row { display: flex; gap: 7px; }
-        .pill {
-          flex: 1;
-          padding: 11px 4px;
-          border: 1.5px solid var(--border);
-          border-radius: var(--r-pill);
-          background: var(--gold-tint);
-          font-family: 'Inter', sans-serif;
-          font-size: 0.79rem;
-          font-weight: 600;
-          color: var(--ink-muted);
-          cursor: pointer;
-          text-align: center;
-          transition: all 0.18s ease;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .pill:active { transform: scale(0.96); }
-        .pill.selected {
-          border-color: var(--gold);
-          background: var(--gold-light);
-          color: var(--gold-hover);
-        }
-
-        /* ── DIVIDER ─────────────────────────────────── */
-        .divider { height: 1px; background: var(--border-soft); margin: 4px 0 18px; }
-
-        /* ── ERRORS ──────────────────────────────────── */
-        .field-error {
-          font-size: 0.72rem;
-          color: var(--danger);
-          min-height: 20px;
-          margin-bottom: 10px;
-          text-align: center;
-        }
-
-        /* ── PRIMARY BUTTON ──────────────────────────── */
-        .btn-primary {
-          width: 100%;
-          padding: 16px;
-          background: var(--gold);
-          color: #1C120E;
-          border: none;
-          border-radius: var(--r-ctrl);
-          font-family: 'Inter', sans-serif;
-          font-size: 0.93rem;
-          font-weight: 600;
-          cursor: pointer;
-          letter-spacing: 0.015em;
-          transition: background 0.18s, transform 0.1s, box-shadow 0.18s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .btn-primary:hover {
-          background: var(--gold-bright);
-          box-shadow: 0 4px 18px rgba(200, 147, 58, 0.32);
-        }
-        .btn-primary:active  { transform: scale(0.98); }
-        .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
-
-        /* ── ACTIVITY HEADER ─────────────────────────── */
-        .activity-header {
-          padding: 20px 22px 0;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .wordmark-mini {
-          font-family: 'Playfair Display', serif;
-          font-size: 1.05rem;
-          font-weight: 600;
-          color: var(--gold);
-          letter-spacing: -0.2px;
-        }
-        .party-badge {
-          font-size: 0.62rem;
-          font-weight: 600;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: var(--ink-muted);
-          background: #F0E8DC;
-          padding: 5px 13px;
-          border-radius: var(--r-pill);
-        }
-
-        /* ── QUESTION BLOCK ──────────────────────────── */
-        .question-block {
-          position: relative;
-          background: var(--card-inner);
-          margin: 16px 0 0;
-          padding: 40px 28px 36px;
-          min-height: 210px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-        }
-        /* giant decorative open-quote */
-        .question-block::before {
-          content: '\201C';
-          position: absolute;
-          top: -18px;
-          left: 12px;
-          font-family: 'Playfair Display', serif;
-          font-size: 9rem;
-          line-height: 1;
-          color: var(--gold);
-          opacity: 0.08;
-          pointer-events: none;
-          user-select: none;
-        }
-        /* subtle closing quote */
-        .question-block::after {
-          content: '\201D';
-          position: absolute;
-          bottom: -28px;
-          right: 12px;
-          font-family: 'Playfair Display', serif;
-          font-size: 9rem;
-          line-height: 1;
-          color: var(--gold);
-          opacity: 0.05;
-          pointer-events: none;
-          user-select: none;
-        }
-
-        .question-text {
-          font-family: 'Playfair Display', serif;
-          font-size: 1.28rem;
-          font-weight: 500;
-          line-height: 1.72;
-          color: var(--ink);
-          text-align: center;
-          position: relative;
-          z-index: 1;
-        }
-
-        /* question reveal animation — triggered by class */
-        .question-reveal {
-          animation: revealQ 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-        @keyframes revealQ {
-          from { opacity: 0; transform: translateY(12px) scale(0.98); }
-          to   { opacity: 1; transform: translateY(0)     scale(1);    }
-        }
-
-        /* ── SHIMMER LOADING ─────────────────────────── */
-        .shimmer-wrap {
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          gap: 13px;
-          align-items: center;
-        }
-        .shimmer-line {
-          height: 13px;
-          border-radius: 7px;
-          background: linear-gradient(
-            90deg,
-            #E8DFD0 0%, #F5EDE0 40%, #EFE5D4 60%, #E8DFD0 100%
-          );
-          background-size: 250% 100%;
-          animation: shim 1.6s ease-in-out infinite;
-        }
-        .shimmer-line.w90 { width: 90%; }
-        .shimmer-line.w70 { width: 70%; }
-        .shimmer-line.w50 { width: 50%; }
-        @keyframes shim {
-          0%   { background-position: 250% 0; }
-          100% { background-position: -250% 0; }
-        }
-
-        /* ── BOTTOM PANEL ────────────────────────────── */
-        .activity-bottom { padding: 16px 22px 22px; }
-
-        .meta-row {
-          display: flex;
-          justify-content: center;
-          margin-bottom: 14px;
-        }
-        .q-count-pill {
-          font-size: 0.65rem;
-          font-weight: 600;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: var(--ink-muted);
-          background: var(--border-soft);
-          padding: 5px 14px;
-          border-radius: var(--r-pill);
-        }
-
-        /* ── FEEDBACK ────────────────────────────────── */
-        .feedback-row { display: flex; gap: 9px; margin-bottom: 12px; }
-        .btn-feedback {
-          flex: 1;
-          padding: 13px 8px;
-          border: 1.5px solid var(--border);
-          border-radius: var(--r-ctrl);
-          background: var(--gold-tint);
-          font-family: 'Inter', sans-serif;
-          font-size: 0.8rem;
-          font-weight: 600;
-          color: var(--ink-mid);
-          cursor: pointer;
-          transition: all 0.18s ease;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .btn-feedback:active:not(:disabled) { transform: scale(0.97); }
-        .btn-feedback.liked {
-          border-color: var(--success);
-          background: var(--success-bg);
-          color: var(--success);
-        }
-        .btn-feedback.nope {
-          border-color: var(--danger);
-          background: var(--danger-bg);
-          color: var(--danger);
-        }
-        .btn-feedback:disabled { opacity: 0.38; cursor: default; }
-
-        .activity-error {
-          font-size: 0.72rem;
-          color: var(--danger);
-          text-align: center;
-          min-height: 20px;
-          margin-bottom: 10px;
-        }
-
-        /* ── ACTIVITY WORDMARK ───────────────────────── */
-        .wordmark-activity {
-          text-align: center;
-          padding: 28px 0 14px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>TableTalk — Make room for a good conversation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root{--paper:#f6f3eb;--card:#fffefa;--ink:#26392f;--muted:#758078;--line:#e7e5dc;--green:#285a43;--green2:#367454;--lime:#d6e5a6;--peach:#f3c9a8;--shadow:0 24px 70px #253a2a12;--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',sans-serif}
+    *{box-sizing:border-box}html{min-height:100%;scroll-behavior:smooth}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}button{font:inherit}button:focus-visible{outline:3px solid #9bbc78;outline-offset:3px}.page{width:min(1180px,calc(100% - 64px));margin:auto}.topbar{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dcded3}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-size:20px;font-weight:700;letter-spacing:-.7px}.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--green);color:white;display:grid;place-items:center;font-family:var(--serif);font-size:23px;font-weight:500}.top-note{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#758078;font-weight:600}.setup-layout{display:grid;grid-template-columns:1fr 480px;gap:84px;align-items:center;padding:65px 0 78px}.intro{padding:0 10px 0 0}.eyebrow{display:flex;align-items:center;gap:9px;color:var(--green2);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.eyebrow:before{content:'';width:25px;height:1px;background:currentColor}.intro h1{font:500 clamp(46px,5vw,68px)/1.07 var(--serif);letter-spacing:-2.6px;margin:23px 0 20px;max-width:560px}.intro h1 em{color:#66845e;font-weight:500}.intro-copy{max-width:440px;color:#6d776e;font-size:16px;line-height:1.8;margin:0}.table-art{height:246px;max-width:430px;margin:47px 0 0;position:relative;display:flex;align-items:center;justify-content:center}.art-halo{position:absolute;width:242px;height:242px;border-radius:50%;background:#e6e9d8}.tabletop{position:relative;z-index:1;width:215px;height:215px;border-radius:50%;background:#e7b990;box-shadow:inset 0 0 0 12px #f0c7a2,0 14px 28px #26392f20;display:grid;place-items:center}.plate{width:121px;height:121px;border-radius:50%;background:#f9f6ed;border:2px solid #e6dfce;box-shadow:0 4px 12px #6a4e3430;display:grid;place-items:center;font-size:48px}.art-leaf{position:absolute;font-size:42px;z-index:2;filter:drop-shadow(0 4px 2px #26392f12)}.leaf-one{top:22px;right:78px;transform:rotate(-28deg)}.leaf-two{bottom:16px;left:67px;transform:rotate(26deg)}.art-note{position:absolute;right:0;bottom:11px;font:italic 15px var(--serif);color:#77836d;transform:rotate(-7deg)}.setup-card{background:var(--card);border:1px solid #e9e7df;border-radius:22px;padding:34px 36px 30px;box-shadow:var(--shadow)}.card-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}.card-heading h2{font:600 25px/1.2 var(--serif);letter-spacing:-.5px;margin:0 0 7px}.card-heading p{margin:0;color:var(--muted);font-size:13px}.step-tag{color:#7d8a71;background:#eef1e5;border-radius:99px;padding:7px 10px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}.section{margin-top:24px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;font-size:12px;font-weight:700;letter-spacing:.02em}.section-title span{font-size:11px;color:#91988e;font-weight:500}.party-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.party-chip{min-height:95px;border:1px solid var(--line);border-radius:13px;background:#fffefa;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:.18s}.party-chip:hover{border-color:#b8c7ad;transform:translateY(-2px)}.party-chip.selected{border:1.5px solid var(--green);background:#f0f4eb;box-shadow:0 0 0 3px #285a430d}.chip-icon{font-size:25px;line-height:1}.chip-label{font-size:12px;font-weight:600;color:#68736a}.party-chip.selected .chip-label{color:var(--green)}.pill-row{display:flex;gap:8px}.pill{height:38px;min-width:0;flex:1;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:#6b756c;font-size:12px;font-weight:600;cursor:pointer;transition:.18s}.pill:hover{border-color:#b8c7ad}.pill.selected{background:#edf2e8;border-color:#9aaf8e;color:var(--green)}.divider{height:1px;background:#eeece5;margin:25px 0 17px}.field-error,.activity-error{min-height:18px;color:#a3453e;font-size:12px;margin:0 0 9px}.btn-primary{border:0;border-radius:11px;background:var(--green);color:white;font-weight:600;font-size:14px;width:100%;min-height:50px;cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s}.btn-primary:hover{background:#1f4c37;box-shadow:0 7px 18px #285a4326;transform:translateY(-1px)}.btn-primary:active{transform:translateY(0)}.btn-primary:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}.card-foot{text-align:center;color:#9a9e93;font-size:11px;margin:13px 0 0}.screen{display:none}.screen.active{display:block;animation:enter .45s ease both}@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .activity-layout{max-width:760px;margin:65px auto 90px}.back-button{border:0;background:none;color:#68766b;padding:0;margin-bottom:20px;font-weight:600;font-size:12px;cursor:pointer}.activity-card{background:var(--card);border:1px solid #e9e7df;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.activity-top{padding:24px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eeece5}.table-label{display:flex;align-items:center;gap:11px}.table-icon{height:38px;width:38px;border-radius:12px;background:#edf2e8;display:grid;place-items:center;font-size:19px}.table-label strong{display:block;font-size:13px}.table-label span{display:block;color:#8a9188;font-size:11px;margin-top:3px}.count-tag{border-radius:99px;background:#f3f2ed;padding:8px 12px;color:#69756a;font-size:11px;font-weight:700}.question-area{min-height:330px;padding:55px 12%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at 50% 0,#f6f7ef 0,transparent 70%)}.type-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#78886e;font-weight:700;margin-bottom:23px}.question-text{font:500 clamp(25px,4vw,38px)/1.42 var(--serif);letter-spacing:-.7px;max-width:590px;margin:0}.question-mark{font:60px/1 var(--serif);color:#d6e0c9;margin-top:22px}.activity-bottom{border-top:1px solid #eeece5;padding:23px 30px 25px}.interaction-row{display:flex;gap:9px;justify-content:center;margin-bottom:13px}.btn-feedback{border:1px solid var(--line);border-radius:10px;background:#fffefa;padding:10px 14px;color:#667268;font-size:12px;font-weight:600;cursor:pointer;transition:.18s}.btn-feedback:hover{background:#f3f5ef}.btn-feedback.liked{border-color:#96b19a;background:#eff5ef;color:#376748}.btn-feedback.nope{border-color:#ddb0a8;background:#fbf0ee;color:#9b5148}.btn-feedback:disabled{cursor:default;opacity:.72}.activity-error{text-align:center}.shimmer-wrap{width:min(520px,100%);display:grid;gap:13px;justify-items:center}.shimmer-line{height:13px;border-radius:8px;background:linear-gradient(90deg,#e9eadf 0,#f5f4ed 45%,#e9eadf 90%);background-size:220% 100%;animation:shine 1.3s infinite;width:95%}.shimmer-line:nth-child(2){width:76%}.shimmer-line:nth-child(3){width:50%}@keyframes shine{to{background-position:-220% 0}}.footer{text-align:center;color:#959a8f;font-size:11px;padding-bottom:25px}
+    @media(max-width:900px){.page{width:min(700px,calc(100% - 40px))}.setup-layout{grid-template-columns:1fr;gap:35px;padding:44px 0 60px}.intro{text-align:center;padding:0}.intro .eyebrow{justify-content:center}.intro h1{margin:18px auto 14px;max-width:600px;font-size:56px}.intro-copy{margin:auto;font-size:14px}.table-art{display:none}.setup-card{max-width:520px;width:100%;margin:0 auto}.activity-layout{margin-top:45px}}@media(max-width:560px){.page{width:calc(100% - 32px)}.topbar{height:68px}.top-note{font-size:9px;letter-spacing:.08em}.brand{font-size:18px}.brand-mark{height:32px;width:32px}.setup-layout{padding:36px 0 40px;gap:27px}.intro h1{font-size:44px;letter-spacing:-1.8px}.intro-copy{font-size:13px;line-height:1.65}.setup-card{padding:25px 20px 22px;border-radius:18px}.card-heading h2{font-size:23px}.party-chip{min-height:84px}.chip-icon{font-size:23px}.pill-row{gap:6px}.pill{padding:0 6px;font-size:11px}.section{margin-top:21px}.divider{margin:21px 0 14px}.activity-layout{margin:30px auto 50px}.activity-top{padding:17px 18px}.question-area{padding:42px 24px;min-height:290px}.question-text{font-size:27px}.activity-bottom{padding:19px 18px 20px}.interaction-row{gap:7px}.btn-feedback{padding:10px 11px;font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    .chip-icon svg,.table-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .chip-icon{color:#607b5e;display:grid;place-items:center}
+    .table-icon svg{width:21px;height:21px}
+    .question-text{animation:question-in .38s ease both}
+    @keyframes question-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
-<div class="app">
-
-    <!-- ══ SETUP SCREEN ══════════════════════════════════ -->
-    <div class="screen active" id="screen-setup">
-        <div class="wordmark">
-            <span class="wordmark-title">Table<em>·</em>Talk</span>
-            <span class="wordmark-tagline">Let good conversations find you</span>
+<div class="page">
+  <header class="topbar"><a class="brand" href="#" aria-label="TableTalk home"><span class="brand-mark">T</span>TableTalk</a><span class="top-note">A little more connection, one meal at a time</span></header>
+  <main>
+    <section class="screen active" id="screen-setup" aria-labelledby="main-title">
+      <div class="setup-layout">
+        <div class="intro"><div class="eyebrow">The table is yours</div><h1 id="main-title">Make room for a <em>good conversation.</em></h1><p class="intro-copy">Skip the small talk and enjoy the people around you. We’ll find the right question for your table.</p>
+          <div class="table-art" aria-hidden="true"><div class="art-halo"></div><div class="tabletop"><div class="plate">🍊</div></div><span class="art-leaf leaf-one">🌿</span><span class="art-leaf leaf-two">🍃</span><span class="art-note">pass the stories, please</span></div>
         </div>
-
-        <div class="card">
-            <div class="card-strip"></div>
-            <div class="card-body">
-
-                <div class="setup-intro">
-                    <p>Tell us who's at the table and we'll fill the wait with <strong>questions worth answering</strong>.</p>
-                </div>
-
-                <div class="section">
-                    <span class="section-label">Who's at the table?</span>
-                    <div class="party-grid">
-                        <button class="party-chip" data-value="FAMILY_WITH_KIDS" onclick="selectParty(this)">
-                            <span class="chip-icon">👨‍👩‍👧</span>
-                            <span class="chip-label">Family</span>
-                        </button>
-                        <button class="party-chip" data-value="COUPLE" onclick="selectParty(this)">
-                            <span class="chip-icon">💑</span>
-                            <span class="chip-label">Couple</span>
-                        </button>
-                        <button class="party-chip" data-value="FRIENDS" onclick="selectParty(this)">
-                            <span class="chip-icon">🧑‍🤝‍🧑</span>
-                            <span class="chip-label">Friends</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="section">
-                    <span class="section-label">How many of you?</span>
-                    <div class="pill-row size-row">
-                        <button class="pill" data-value="2"  onclick="selectSize(this)">2</button>
-                        <button class="pill" data-value="3"  onclick="selectSize(this)">3</button>
-                        <button class="pill" data-value="4"  onclick="selectSize(this)">4</button>
-                        <button class="pill" data-value="5"  onclick="selectSize(this)">5</button>
-                        <button class="pill" data-value="6"  onclick="selectSize(this)">6+</button>
-                    </div>
-                </div>
-
-                <div class="section">
-                    <span class="section-label">Language</span>
-                    <div class="pill-row lang-row">
-                        <button class="pill selected" data-value="ENGLISH"  onclick="selectLang(this)">English</button>
-                        <button class="pill"          data-value="HINGLISH" onclick="selectLang(this)">Hinglish</button>
-                        <button class="pill"          data-value="HINDI"    onclick="selectLang(this)">Hindi</button>
-                    </div>
-                </div>
-
-                <div class="divider"></div>
-                <div class="field-error" id="setup-error"></div>
-
-                <div class="section">
-                    <button class="btn-primary" id="btn-start" onclick="startSession()">
-                        Let's get talking →
-                    </button>
-                </div>
-
-            </div>
+        <div class="setup-card"><div class="card-heading"><div><h2>Set your table</h2><p>A few details make it personal.</p></div><span class="step-tag">01 / 01</span></div>
+          <div class="section"><div class="section-title">Who’s joining? <span>Choose one</span></div><div class="party-grid">
+            <button type="button" class="party-chip" data-value="FAMILY_WITH_KIDS" onclick="selectParty(this)" aria-pressed="false"><span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><circle cx="12" cy="11" r="2"/><path d="M3.5 19v-1.5a4.5 4.5 0 0 1 9 0V19m-1 0v-1a3.5 3.5 0 0 1 7 0v1"/></svg></span><span class="chip-label">Family</span></button>
+            <button type="button" class="party-chip" data-value="COUPLE" onclick="selectParty(this)" aria-pressed="false"><span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 19v-1a5 5 0 0 1 10 0v1m-1 0v-1a5 5 0 0 1 10 0v1"/><path d="M12 13.5s-2-1.3-2-2.7a1.3 1.3 0 0 1 2-1 1.3 1.3 0 0 1 2 1c0 1.4-2 2.7-2 2.7Z"/></svg></span><span class="chip-label">Couple</span></button>
+            <button type="button" class="party-chip" data-value="FRIENDS" onclick="selectParty(this)" aria-pressed="false"><span class="chip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20v-2a4.5 4.5 0 0 1 9 0v2m-14 0v-1a3.5 3.5 0 0 1 4.2-3.4m13.6 4.4v-1a3.5 3.5 0 0 0-4.2-3.4"/></svg></span><span class="chip-label">Friends</span></button>
+          </div></div>
+          <div class="section"><div class="section-title">How many at the table? <span>Pick a size</span></div><div class="pill-row size-row">
+            <button type="button" class="pill" data-value="2" onclick="selectSize(this)" aria-pressed="false">2</button><button type="button" class="pill" data-value="3" onclick="selectSize(this)" aria-pressed="false">3</button><button type="button" class="pill" data-value="4" onclick="selectSize(this)" aria-pressed="false">4</button><button type="button" class="pill" data-value="5" onclick="selectSize(this)" aria-pressed="false">5</button><button type="button" class="pill" data-value="6" onclick="selectSize(this)" aria-pressed="false">6+</button>
+          </div></div>
+          <div class="section"><div class="section-title">Conversation language <span>Switch anytime</span></div><div class="pill-row lang-row">
+            <button type="button" class="pill selected" data-value="ENGLISH" onclick="selectLang(this)" aria-pressed="true">English</button><button type="button" class="pill" data-value="HINGLISH" onclick="selectLang(this)" aria-pressed="false">Hinglish</button><button type="button" class="pill" data-value="HINDI" onclick="selectLang(this)" aria-pressed="false">Hindi</button>
+          </div></div>
+          <div class="divider"></div><div class="field-error" id="setup-error" role="status" aria-live="polite"></div><button type="button" class="btn-primary" id="btn-start" onclick="startSession()">Find our first question <span aria-hidden="true">→</span></button><p class="card-foot">No scoring, no awkward icebreakers. Just good company.</p>
         </div>
-    </div>
-
-    <!-- ══ ACTIVITY SCREEN ═══════════════════════════════ -->
-    <div class="screen" id="screen-activity">
-        <div class="wordmark-activity">
-            <span class="wordmark-title" style="font-size:1.75rem;">Table<em>·</em>Talk</span>
-        </div>
-
-        <div class="card">
-            <div class="card-strip"></div>
-            <div class="activity-header">
-                <span class="wordmark-mini" id="table-greeting">Good times 🍽</span>
-                <span class="party-badge"  id="party-badge">Friends</span>
-            </div>
-
-            <div class="question-block" id="question-block">
-                <div class="shimmer-wrap">
-                    <div class="shimmer-line w90"></div>
-                    <div class="shimmer-line w70"></div>
-                    <div class="shimmer-line w50"></div>
-                </div>
-            </div>
-
-            <div class="activity-bottom">
-                <div class="meta-row">
-                    <span class="q-count-pill" id="q-count">Question 1</span>
-                </div>
-
-                <div class="feedback-row">
-                    <button class="btn-feedback" id="btn-liked"    onclick="sendFeedback(true)">👍  Loved it</button>
-                    <button class="btn-feedback" id="btn-disliked" onclick="sendFeedback(false)">👎  Nope</button>
-                </div>
-
-                <div class="activity-error" id="activity-error"></div>
-
-                <button class="btn-primary" id="btn-next" onclick="fetchActivity()">
-                    Next question →
-                </button>
-            </div>
-        </div>
-    </div>
-
+      </div>
+    </section>
+    <section class="screen" id="screen-activity" aria-label="Conversation activity">
+      <div class="activity-layout"><button type="button" class="back-button" onclick="backToSetup()">← Change table setup</button>
+        <div class="activity-card"><div class="activity-top"><div class="table-label"><span class="table-icon" id="table-icon">🍽️</span><div><strong id="table-greeting">Good things happen around a table</strong><span id="table-detail">Your conversation is just getting started</span></div></div><span class="count-tag" id="q-count">Question 1</span></div>
+          <div class="question-area" id="question-block" aria-live="polite"><div class="shimmer-wrap" aria-label="Finding a question"><span class="shimmer-line"></span><span class="shimmer-line"></span><span class="shimmer-line"></span></div></div>
+          <div class="activity-bottom"><div class="interaction-row"><button class="btn-feedback" id="btn-liked" onclick="sendFeedback(true)">♥ &nbsp;That was lovely</button><button class="btn-feedback" id="btn-disliked" onclick="sendFeedback(false)">↻ &nbsp;Try another</button></div><div class="activity-error" id="activity-error" role="status" aria-live="polite"></div><button type="button" class="btn-primary" id="btn-next" onclick="fetchActivity()">Next question <span aria-hidden="true">→</span></button></div>
+        </div><p class="footer">Made for the moments that matter.</p>
+      </div>
+    </section>
+  </main>
 </div>
 <script>
-    const S = {
-      partyType: null, groupSize: null, language: 'ENGLISH',
-      sessionId: null, activityId: null,
-      feedbackDone: false, loading: false, qCount: 0
-    };
-
-    const LABELS = {
-      FAMILY_WITH_KIDS: 'Family',
-      COUPLE:           'Couple',
-      FRIENDS:          'Friends'
-    };
-    const GREETINGS = {
-      FAMILY_WITH_KIDS: 'Family time 👨‍👩‍👧',
-      COUPLE:           'Date night 💑',
-      FRIENDS:          'Squad up 🧑‍🤝‍🧑'
-    };
-
-    function selectParty(el) {
-      qsa('.party-chip').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      S.partyType = el.dataset.value;
-      clr('setup-error');
-    }
-    function selectSize(el) {
-      qsa('.size-row .pill').forEach(b => b.classList.remove('selected'));
-      el.classList.add('selected');
-      S.groupSize = parseInt(el.dataset.value);
-      clr('setup-error');
-    }
-    function selectLang(el) {
-      qsa('.lang-row .pill').forEach(b => b.classList.remove('selected'));
-      el.classList.add('selected');
-      S.language = el.dataset.value;
-    }
-
-    async function startSession() {
-      if (!S.partyType) return err('setup-error', "Pick who's at the table first");
-      if (!S.groupSize) return err('setup-error', 'Tell us how many of you there are');
-      const btn = qs('#btn-start');
-      btn.disabled = true;
-      btn.textContent = 'Setting up…';
-      try {
-        const res = await fetch('/api/sessions/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            partyType: S.partyType,
-            groupSize: S.groupSize,
-            language:  S.language
-          })
-        });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        S.sessionId = data.sessionId;
-        qs('#party-badge').textContent     = LABELS[S.partyType];
-        qs('#table-greeting').textContent  = GREETINGS[S.partyType];
-        showScreen('screen-activity');
-        fetchActivity();
-      } catch {
-        err('setup-error', 'Something went wrong. Try again.');
-        btn.disabled = false;
-        btn.textContent = "Let's get talking →";
-      }
-    }
-
-    async function fetchActivity() {
-      if (S.loading) return;
-      S.loading = true;
-      S.feedbackDone = false;
-      clr('activity-error');
-      showShimmer();
-      resetFeedback();
-      qs('#btn-next').disabled = true;
-      try {
-        const res = await fetch(`/api/sessions/${S.sessionId}/activity`);
-        if (res.status === 429 || res.status === 500) {
-          err('activity-error', 'Easy! Give it a second before the next one.');
-          showShimmer(false);
-          return;
-        }
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        S.activityId = data.id;
-        S.qCount++;
-        qs('#q-count').textContent = `Question ${S.qCount}`;
-        showQuestion(data.content);
-      } catch {
-        err('activity-error', "Couldn't load one right now — tap Next to retry.");
-        showShimmer(false);
-      } finally {
-        S.loading = false;
-        qs('#btn-next').disabled = false;
-      }
-    }
-
-    async function sendFeedback(liked) {
-      if (S.feedbackDone || !S.activityId) return;
-      S.feedbackDone = true;
-      const bl = qs('#btn-liked'), bd = qs('#btn-disliked');
-      bl.disabled = true; bd.disabled = true;
-      liked ? bl.classList.add('liked') : bd.classList.add('nope');
-      try {
-        await fetch(`/api/sessions/${S.sessionId}/activity/${S.activityId}/feedback`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ liked })
-        });
-      } catch { /* silent — feedback failure shouldn't break the experience */ }
-    }
-
-    function showScreen(id) {
-      qsa('.screen').forEach(s => s.classList.remove('active'));
-      qs('#' + id).classList.add('active');
-    }
-    function showShimmer(on = true) {
-      qs('#question-block').innerHTML = on
-        ? `<div class="shimmer-wrap">
-             <div class="shimmer-line w90"></div>
-             <div class="shimmer-line w70"></div>
-             <div class="shimmer-line w50"></div>
-           </div>`
-        : '';
-    }
-    function showQuestion(text) {
-      qs('#question-block').innerHTML =
-        `<p class="question-text question-reveal">${text}</p>`;
-    }
-    function resetFeedback() {
-      ['btn-liked', 'btn-disliked'].forEach(id => {
-        const b = qs('#' + id);
-        b.className = 'btn-feedback';
-        b.disabled = false;
-      });
-    }
-    const qs  = s => document.querySelector(s);
-    const qsa = s => document.querySelectorAll(s);
-    const err = (id, msg) => qs('#' + id).textContent = msg;
-    const clr = id => qs('#' + id).textContent = '';
+  const S={partyType:null,groupSize:null,language:'ENGLISH',sessionId:null,activityId:null,feedbackDone:false,loading:false,qCount:0};
+  const LABELS={FAMILY_WITH_KIDS:'Family',COUPLE:'Couple',FRIENDS:'Friends'};
+  const GREETINGS={FAMILY_WITH_KIDS:'Family table',COUPLE:'Just the two of you',FRIENDS:'Friends around the table'};
+  const ICONS={
+    FAMILY_WITH_KIDS:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><circle cx="12" cy="11" r="2"/><path d="M3.5 19v-1.5a4.5 4.5 0 0 1 9 0V19m-1 0v-1a3.5 3.5 0 0 1 7 0v1"/></svg>',
+    COUPLE:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 19v-1a5 5 0 0 1 10 0v1m-1 0v-1a5 5 0 0 1 10 0v1"/><path d="M12 13.5s-2-1.3-2-2.7a1.3 1.3 0 0 1 2-1 1.3 1.3 0 0 1 2 1c0 1.4-2 2.7-2 2.7Z"/></svg>',
+    FRIENDS:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M7.5 20v-2a4.5 4.5 0 0 1 9 0v2m-14 0v-1a3.5 3.5 0 0 1 4.2-3.4m13.6 4.4v-1a3.5 3.5 0 0 0-4.2-3.4"/></svg>'
+  };
+  function selectParty(el){qsa('.party-chip').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});el.classList.add('selected');el.setAttribute('aria-pressed','true');S.partyType=el.dataset.value;clr('setup-error')}
+  function selectSize(el){qsa('.size-row .pill').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});el.classList.add('selected');el.setAttribute('aria-pressed','true');S.groupSize=parseInt(el.dataset.value,10);clr('setup-error')}
+  function selectLang(el){qsa('.lang-row .pill').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});el.classList.add('selected');el.setAttribute('aria-pressed','true');S.language=el.dataset.value}
+  async function startSession(){if(!S.partyType)return err('setup-error','Choose who’s joining first.');if(!S.groupSize)return err('setup-error','Choose how many people are at the table.');const btn=qs('#btn-start');btn.disabled=true;btn.textContent='Setting your table…';try{const res=await fetch('/api/sessions/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partyType:S.partyType,groupSize:S.groupSize,language:S.language})});if(!res.ok)throw new Error();const data=await res.json();S.sessionId=data.sessionId;S.qCount=0;qs('#table-icon').innerHTML=ICONS[S.partyType];qs('#table-greeting').textContent=GREETINGS[S.partyType];qs('#table-detail').textContent=`${LABELS[S.partyType]} · ${S.groupSize} ${S.groupSize===1?'guest':'guests'} · ${S.language==='HINGLISH'?'Hinglish':S.language[0]+S.language.slice(1).toLowerCase()}`;showScreen('screen-activity');await fetchActivity()}catch{err('setup-error','We couldn’t set the table right now. Please try again.')}finally{btn.disabled=false;btn.innerHTML='Find our first question <span aria-hidden="true">→</span>'}}
+  async function fetchActivity(){if(S.loading||!S.sessionId)return;S.loading=true;S.feedbackDone=false;clr('activity-error');showShimmer();resetFeedback();const next=qs('#btn-next');next.disabled=true;next.textContent='Finding a good one…';try{const res=await fetch(`/api/sessions/${S.sessionId}/activity`);if(res.status===429){throw new Error('A little pause between questions helps. Try again in a moment.')}if(!res.ok)throw new Error('We couldn’t load a question. Tap below to try again.');const data=await res.json();S.activityId=data.id;S.qCount++;qs('#q-count').textContent=`${data.type==='GAME'?'Activity':'Question'} ${S.qCount}`;showQuestion(data.content)}catch(e){err('activity-error',e.message||'We couldn’t load a question. Please try again.');showShimmer(false)}finally{S.loading=false;next.disabled=false;next.innerHTML='Next question <span aria-hidden="true">→</span>'}}
+  async function sendFeedback(liked){if(S.feedbackDone||!S.activityId)return;S.feedbackDone=true;const like=qs('#btn-liked'),nope=qs('#btn-disliked');like.disabled=true;nope.disabled=true;(liked?like:nope).classList.add(liked?'liked':'nope');try{await fetch(`/api/sessions/${S.sessionId}/activity/${S.activityId}/feedback`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({liked})})}catch{/* Feedback is optional; keep the conversation moving. */}}
+  function backToSetup(){showScreen('screen-setup')}
+  function showScreen(id){qsa('.screen').forEach(s=>s.classList.remove('active'));qs('#'+id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+  function showShimmer(on=true){qs('#question-block').innerHTML=on?'<div class="shimmer-wrap" aria-label="Finding a question"><span class="shimmer-line"></span><span class="shimmer-line"></span><span class="shimmer-line"></span></div>':''}
+  function showQuestion(text){const p=document.createElement('p');p.className='question-text';p.textContent=text;const type=document.createElement('span');type.className='type-label';type.textContent='A little something to talk about';const mark=document.createElement('span');mark.className='question-mark';mark.setAttribute('aria-hidden','true');mark.textContent='“';const box=qs('#question-block');box.replaceChildren(type,p,mark)}
+  function resetFeedback(){['btn-liked','btn-disliked'].forEach(id=>{const b=qs('#'+id);b.className='btn-feedback';b.disabled=false})}
+  const qs=s=>document.querySelector(s),qsa=s=>document.querySelectorAll(s),err=(id,msg)=>qs('#'+id).textContent=msg,clr=id=>qs('#'+id).textContent='';
 </script>
 </body>
 </html>

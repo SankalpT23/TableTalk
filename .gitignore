@@ -34,10 +34,19 @@ bin/
 # Logs
 *.log
 
-# Env / secrets — important, you're storing your Anthropic API key
+# DEPLOYMENT.md
+DEPLOYMENT.md
+
+# Env / secrets
 .env
+.env.*
+!.env.example
 *.env
 
-# Application secrets if you ever add a local properties override
+# Local configuration and secret files
 application-local.properties
-application.properties
+application-*.local.properties
+secrets/
+
+# Keep shared, environment-variable based application.properties in Git
+/DEPLOYMENT.md
