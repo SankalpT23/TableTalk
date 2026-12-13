@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+target
+.env
+.env.*
+*.env
+application-local.properties
+application-*.local.properties
+secrets
+*.log
